@@ -4,12 +4,13 @@ WORKSPACE := $(shell pwd)
 INSTALL_PREFIX := $(WORKSPACE)/install
 VTE_DIR := $(WORKSPACE)/vte
 TERMINAL_DIR := $(WORKSPACE)/gnome-terminal
+PTYXIS_DIR := $(WORKSPACE)/ptyxis
 
 # Setup environment variables for building/running
 ENV := export PKG_CONFIG_PATH=$(INSTALL_PREFIX)/lib64/pkgconfig:$(INSTALL_PREFIX)/share/pkgconfig:$$PKG_CONFIG_PATH; \
        export LD_LIBRARY_PATH=$(INSTALL_PREFIX)/lib64:$$LD_LIBRARY_PATH
 
-.PHONY: all build-vte build-terminal build-all test-vte test-terminal test-all ci-image ci-run clean run
+.PHONY: all build-vte build-terminal build-ptyxis build-all test-vte test-terminal test-all ci-image ci-run clean run ci-gnome-terminal ci-ptyxis
 
 all: build-all
 
@@ -30,7 +31,16 @@ build-terminal: build-vte
 	fi && \
 	ninja -C _build install
 
-build-all: build-vte build-terminal
+build-ptyxis: build-vte
+	@echo "--- Building Ptyxis ---"
+	@cd $(PTYXIS_DIR) && \
+	$(ENV) && \
+	if [ ! -d _build ]; then \
+		meson setup _build --prefix=$(INSTALL_PREFIX); \
+	fi && \
+	ninja -C _build install
+
+build-all: build-vte build-terminal build-ptyxis
 
 run: build-terminal
 	@echo "--- Versions ---"
@@ -63,6 +73,7 @@ ci-run: ci-image
 
 ci-gui: ci-image
 	@echo "--- Running GNOME Terminal in container ---"
+	@mkdir -p $(WORKSPACE)/logs
 	@${DOCKER} run --rm \
 		--privileged \
 		--net=host \
@@ -115,7 +126,7 @@ ci-shell: ci-image
 			export GSETTINGS_SCHEMA_DIR=\$$INSTALL_PREFIX/share/glib-2.0/schemas && \
 			exec /bin/bash"
 
-ci-interactive: ci-image
+ci-gnome-terminal: ci-image
 	@echo "--- Launching Interactive GNOME Terminal in Container ---"
 	@${DOCKER} run --rm -it \
 		--privileged \
@@ -130,8 +141,37 @@ ci-interactive: ci-image
 		-e WAYLAND_DISPLAY=wayland-0 \
 		-e XAUTHORITY=/root/.Xauthority \
 		-e XDG_RUNTIME_DIR=/run/user/1000 \
+		-e G_MESSAGES_DEBUG=all \
 		-e LANG=C.UTF-8 \
 		gnome-vte-ci /build/run-interactive.sh
+
+ci-ptyxis: ci-image
+	@echo "--- Launching Interactive Ptyxis in Container ---"
+	@${DOCKER} run --rm -it \
+		--privileged \
+		--net=host \
+		--ipc=host \
+		--device /dev/dri:/dev/dri \
+		-v $(WORKSPACE):/build:Z \
+		-v /tmp/.X11-unix:/tmp/.X11-unix \
+		-v $(XDG_RUNTIME_DIR)/wayland-0:/run/user/1000/wayland-0:Z \
+		-v $(XAUTHORITY):/root/.Xauthority:ro \
+		-e DISPLAY=$(DISPLAY) \
+		-e WAYLAND_DISPLAY=wayland-0 \
+		-e XAUTHORITY=/root/.Xauthority \
+		-e XDG_RUNTIME_DIR=/run/user/1000 \
+		-e G_MESSAGES_DEBUG=all \
+		-e LANG=C.UTF-8 \
+		gnome-vte-ci /bin/bash -c " \
+			mkdir -p /run/user/1000 && chmod 700 /run/user/1000 && \
+			export INSTALL_PREFIX=/build/install && \
+			export PKG_CONFIG_PATH=\$$INSTALL_PREFIX/lib64/pkgconfig:\$$INSTALL_PREFIX/share/pkgconfig:\$$PKG_CONFIG_PATH && \
+			export LD_LIBRARY_PATH=\$$INSTALL_PREFIX/lib64:\$$LD_LIBRARY_PATH && \
+			export XDG_DATA_DIRS=\$$INSTALL_PREFIX/share:/usr/local/share:/usr/share && \
+			glib-compile-schemas \$$INSTALL_PREFIX/share/glib-2.0/schemas && \
+			dbus-run-session -- bash -c \" \
+				ln -sf \$$DBUS_SESSION_BUS_ADDRESS /run/user/1000/bus && \
+				\$$INSTALL_PREFIX/bin/ptyxis\" "
 
 test-selection: build-all
 	@echo "--- Running selection/highlighting tests ---"
@@ -142,4 +182,5 @@ clean:
 	@echo "--- Cleaning build directories ---"
 	rm -rf $(VTE_DIR)/_build
 	rm -rf $(TERMINAL_DIR)/_build
+	rm -rf $(PTYXIS_DIR)/_build
 	rm -rf $(INSTALL_PREFIX)

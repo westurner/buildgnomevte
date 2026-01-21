@@ -32,4 +32,12 @@ ninja -C _build install
 echo "--- Running GNOME Terminal tests ---"
 meson test -C _build
 
+echo "--- Building Ptyxis ---"
+cd $WORKSPACE/ptyxis
+meson setup _build --prefix=$INSTALL_PREFIX
+ninja -C _build install
+
+echo "--- Compiling GSettings Schemas ---"
+glib-compile-schemas $INSTALL_PREFIX/share/glib-2.0/schemas
+
 echo "--- CI Build and Test Complete ---"

@@ -5,6 +5,7 @@ RUN dnf -y install \
     clang \
     clang-analyzer \
     clang-tools-extra \
+    cmake \
     desktop-file-utils \
     docbook-style-xsl \
     fast_float-devel \
@@ -20,7 +21,9 @@ RUN dnf -y install \
     gtk3-devel \
     gtk4-devel \
     itstool \
+    json-glib-devel \
     libadwaita-devel \
+    libportal-gtk4-devel \
     libhandy-devel \
     libicu-devel \
     libuuid-devel \

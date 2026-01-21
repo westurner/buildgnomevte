@@ -29,3 +29,15 @@ This file summarizes the different agents (codebases) in this workspace.
 *   **Images:** It has support for displaying images in the terminal using Sixel.
 *   **Regex:** It uses PCRE2 for regex matching.
 *   **Performance:** It is designed to be fast and efficient.
+
+## ptyxis
+
+`ptyxis` is a modern terminal emulator for GNOME that focuses on container integration and a streamlined user experience. It is written in C and uses GTK 4 and Libadwaita.
+
+### Key Features:
+
+*   **Container Integration:** Deep integration with Podman, Toolbx, and Distrobox.
+*   **GTK 4 & Libadwaita:** Modern UI following the GNOME HIG.
+*   **Terminal Emulation:** Built on top of the `vte` library.
+*   **Profiles:** Easy management of profiles for different environments.
+*   **Palette Support:** Support for custom color palettes.

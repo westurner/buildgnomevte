@@ -2,9 +2,12 @@
 # run-interactive.sh - Automates launching GNOME Terminal in a D-Bus session
 
 export INSTALL_PREFIX=${INSTALL_PREFIX:-/build/install}
-export GSETTINGS_SCHEMA_DIR=$INSTALL_PREFIX/share/glib-2.0/schemas
+export XDG_DATA_DIRS=$INSTALL_PREFIX/share:/usr/local/share:/usr/share
 export PKG_CONFIG_PATH=$INSTALL_PREFIX/lib64/pkgconfig:$INSTALL_PREFIX/share/pkgconfig:$PKG_CONFIG_PATH
 export LD_LIBRARY_PATH=$INSTALL_PREFIX/lib64:$LD_LIBRARY_PATH
+
+echo "--- Compiling GSettings Schemas ---"
+glib-compile-schemas $INSTALL_PREFIX/share/glib-2.0/schemas
 
 echo "--- Starting GNOME Terminal Interactive Session ---"
 echo "Server App ID: org.gnome.Terminal.Test"
