@@ -23,7 +23,10 @@ The easiest way to perform common tasks is using the provided `Makefile`:
 - `make test-all`: Runs all tests for both projects.
 
 ### CI & Utility
-- `make ci-run`: Executes the full CI pipeline inside a container.
+- `make ci-image`: Builds the CI container image.
+- `make ci-run`: Executes the full CI pipeline (build and test) inside a container.
+- `make ci-interactive`: Launches the newly built GNOME Terminal interactively inside the container.
+- `make ci-run ci-interactive`: Builds, tests, and then launches the terminal in one command.
 - `make clean`: Removes build directories and the local `install/` folder.
 
 By default, the Makefile uses `podman` for container commands (configurable via `DOCKER` variable).
@@ -40,6 +43,12 @@ By default, the Makefile uses `podman` for container commands (configurable via 
 
     ```bash
     docker run --rm -v $(pwd):/build:Z gnome-vte-ci /build/run-ci.sh
+    ```
+
+3.  **Run the terminal interactively inside the container:**
+
+    ```bash
+    docker run --rm -it --privileged --net=host --ipc=host -v $(pwd):/build:Z -v /tmp/.X11-unix:/tmp/.X11-unix gnome-vte-ci /build/run-interactive.sh
     ```
 
 This will:
