@@ -4,3 +4,6 @@
 [submodule "gnome-terminal"]
 	path = gnome-terminal
 	url = https://gitlab.gnome.org/GNOME/gnome-terminal/
+[submodule "ptyxis"]
+	path = ptyxis
+	url = https://gitlab.gnome.org/chergert/ptyxis
