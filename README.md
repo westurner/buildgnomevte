@@ -46,3 +46,12 @@ This will:
 - Build VTE and install it to a local `install/` directory.
 - Build GNOME Terminal using the newly built VTE.
 - Run the unit tests for both projects, including the new tests for the "Select all matches" functionality.
+
+## License
+
+This workspace contains code from the following projects:
+
+- **gnome-terminal**: Licensed under the [GNU General Public License v3.0 or later](gnome-terminal/COPYING).
+- **vte**: Mostly licensed under the [GNU Lesser General Public License v3.0 or later](vte/COPYING.LGPL3), with some parts under the [GNU General Public License v3.0 or later](vte/COPYING.GPL3).
+
+The [LICENSE](LICENSE) file in the root of this workspace contains the text of the GNU General Public License v3.0.
