@@ -2,6 +2,19 @@
 
 This file summarizes the different agents (codebases) in this workspace.
 
+## Build and Run
+
+To build all agents and libraries, run:
+```bash
+make ci-run
+```
+
+To run the applications interactively within the CI environment (uses host X11/Wayland):
+```bash
+make ci-gnome-terminal
+make ci-ptyxis
+```
+
 ## gnome-terminal
 
 `gnome-terminal` is the GNOME Terminal application. It is a C++ application that uses the Meson build system. It provides a graphical terminal interface for the user.
